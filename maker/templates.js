@@ -1,0 +1,50 @@
+// Starting points. Everything in them can be changed in the editor.
+let UID=1;const nid=()=>'e'+(UID++)+Math.random().toString(36).slice(2,6);
+const el=(type,X,Y,s,o={})=>({id:nid(),type,p:{'16:9':{x:X,y:Y,s}},at:0,anim:'rise',...o});
+const tx=(text,X,Y,s,o={})=>el('text',X,Y,s,{text,align:'center',col:'bone',font:'head',...o});
+const sc=(name,dur,bg,els,o={})=>({id:nid(),name,dur,corps:'command',trans:'cut',bg:{type:'blue',pic:'fleet',shade:'none',zoom:1,x:.5,y:.5,move:true,panel:false,start:0,vol:.4,...bg},els,...o});
+const pic=(p,o={})=>({type:'picture',pic:p,shade:'bottom',top:true,...o});
+const S={
+intro:()=>sc('Intro',5,{type:'stars'},[el('logo',.5,.44,336,{kind:'full',col:'bone',at:.1,v:{y:.4}}),tx('We still show up',.5,.72,116,{at:1.6,v:{y:.555,s:92},col:'ash',weight:500})],{voice:'g1',voiceAt:1.75}),
+title:()=>sc('Title',4,pic('polaris'),[tx('Your title here',.05,.8,180,{v:{y:.735},align:'left',at:.3}),tx('A smaller line above it',.052,.66,72,{v:{y:.665},align:'left',at:.15,col:'ash',weight:500})]),
+corps:(c='medical',line='will revive you',pc='medic',v,d=3)=>sc(CORPS[c],d,pic(pc,{panel:true,shade:'none',x:.45}),[el('logo',.088,.37,182,{kind:'emblem',col:dkOn(c)==='#fff'?'white':'ink',v:{x:.135,y:.575,s:140},q:{x:.13,y:.655,s:110}}),tx(CORPS[c],.05,.57,130,{align:'left',col:dkOn(c)==='#fff'?'white':'ink',at:.1,maxw:.36,v:{x:.06,y:.665,s:140},q:{x:.06,y:.775,s:120}}),tx(line,.05,line.includes('\n')?.735:.7,78,{align:'left',col:dkOn(c)==='#fff'?'white':'ink',weight:500,at:.25,maxw:.34,v:{x:.06,y:line.includes('\n')?.751:.74,s:line.includes('\n')?72:80},q:{x:.06,y:.9,s:62}})],{corps:c,trans:'stripes',voice:v,voiceAt:.12}),
+know:()=>sc('Would you like to know more?',6,{},[tx('Would you like\nto know more?',.5,.4,150,{at:.35,v:{y:.3},q:{y:.27}}),el('buttons',.5,.695,440,{text:'Yes\nYes, please\nLawn duty',at:1.1,click:4.5,pick:1,v:{y:.56,s:560},q:{y:.72,s:400}})],{voice:'f1',voiceAt:1}),
+outro:()=>sc('Outro',20,pic('fleet',{shade:'even'}),[tx('Would you like to know more?',.5,.135,92,{at:.25,v:{y:.1}}),el('slot',.266,.486,800,{text:'Watch next',at:.6,v:{x:.5,y:.33,s:900},q:{x:.27,y:.45,s:480}}),el('slot',.734,.486,800,{text:'Latest briefing',at:.75,v:{x:.5,y:.64,s:900},q:{x:.73,y:.45,s:480}}),el('slot',.5,.865,190,{shape:'circle',text:'',at:1,v:{y:.88,s:220}}),tx('Do your share.',.43,.87,38,{align:'right',at:1,weight:500,v:{x:.37,y:.88},q:{x:.39}}),tx('Subscribe.',.57,.87,38,{align:'left',at:1,weight:500,v:{x:.63,y:.88},q:{x:.61}})],{voice:'f1',voiceAt:.7}),
+invoice:()=>sc('Invoice',6,{},[tx('Always free',.26,.25,110,{at:.3,v:{x:.5,y:.17,s:130},q:{x:.5,y:.13,s:110}}),el('image',.25,.62,600,{badge:'mower',anim:'drive',v:{x:.5,y:.315,s:500},q:{x:.24,y:.6,s:440}}),el('invoice',.72,.46,740,{title:'Invoice',text:'Rescue|0.00\nDistance|0.00\nTrousers|0.00\nEmotional support|0.00',total:'0.00 aUEC',stamp:'No charge',stampAt:3,v:{x:.47,y:.595,s:780},q:{x:.72,y:.58,s:560}})],{trans:'stripes',voice:'d1',voiceAt:.2}),
+name:()=>sc('Name bar',6,{type:'none'},[el('namebar',.047,.83,84,{text:'Doc Rescue',sub:'Director, Medical',at:.3,out:5.9,v:{y:.72}})],{corps:'medical'}),
+subscribe:()=>sc('Subscribe',5,{type:'none'},[el('subscribe',.275,.84,72,{text:'Jims',sub:'Rescue, with a smile',btn:'Subscribe',done:'Good lad',at:.2,click:2.2,out:4.9,v:{x:.45,y:.72,s:72},q:{x:.5,y:.82,s:84}})]),
+blank:()=>sc('Blank',4,{},[tx('Type something',.5,.5,140,{at:.2})])};
+const base=(name,scenes,o={})=>({v:1,name,format:'16:9',scenes,music:'march',mvol:.8,finish:true,sfx:true,grain:true,bar:false,left:'',right:'',fade:true,voVol:1,...o});
+const OVER={music:'',finish:false,sfx:false,grain:false,fade:false},STILL={...OVER,still:true};
+const T_={
+intro:['Intro','5 seconds, for the start of a video',()=>base('Jims intro',[S.intro()],{music:'fanfare',finish:false,bar:true})],
+outro:['Outro','20 seconds, with room for two videos and a subscribe button',()=>base('Jims outro',[S.outro()],{bar:true})],
+know:['Would you like to know more?','A 6 second cutaway',()=>base('Would you like to know more',[S.know()],{music:'calm',finish:false,bar:true})],
+title:['Title card','One picture or clip and a big line',()=>base('Jims title card',[S.title()],{music:'march'})],
+corps:['Corps card','A corps colour, a picture and a promise',()=>base('Jims corps card',[{...S.corps('security','will protect you','mando','c2',4),trans:'cut'}])],
+news:['News bulletin','20 seconds for a news post. Drop your own clips in',()=>base('Penguin inquiry',[
+ sc('Opening',3,{type:'stars'},[el('logo',.5,.38,230,{kind:'full',col:'bone'}),tx('News',.5,.66,150,{at:.5,v:{y:.53}}),tx('From the Department of Propaganda',.5,.79,42,{v:{y:.6},font:'body',at:.8,col:'ash'})],{voice:'p1',voiceAt:1}),
+ sc('Headline',3.5,pic('penguins',{y:.6}),[tx('The penguin inquiry\nhas concluded',.05,.79,130,{align:'left',at:.2,v:{y:.71}})],{trans:'stripes',voice:'p2',voiceAt:.35}),
+ sc('What happened',4.5,pic('penguins',{zoom:1.5,x:.38,y:1}),[tx('Found without trousers',.05,.86,120,{v:{y:.71},align:'left',at:.4}),el('image',.86,.24,250,{badge:'trousers',anim:'pop',at:2.6,rot:8,v:{x:.7,y:.2}})],{trans:'cut',voice:'p3',voiceAt:.2}),
+ sc('Witnesses',4.8,pic('penguins',{zoom:2.4,x:.19,y:.86}),[tx('Seven witnesses',.05,.76,84,{v:{y:.665},align:'left',at:.2,col:'ash',weight:500}),tx('No comment',.05,.88,180,{v:{y:.735},align:'left',at:2.6})],{voice:'p4',voiceAt:.2,voice2:'p5',voice2At:2.6}),
+ sc('Advice',4.6,{},[el('image',.24,.5,520,{badge:'trousers',anim:'pop',v:{x:.5,y:.3}}),tx('Carry a\nspare pair',.43,.48,170,{align:'left',at:.6,v:{x:.12,y:.56}}),el('image',.8,.79,300,{badge:'stamp',anim:'pop',at:3,v:{x:.62,y:.72}})],{trans:'stripes',voice:'p6',voiceAt:.35}),
+ {...S.know(),dur:5.5}],{music:'sneaky',mvol:.7,left:'Jims News',right:'Department of Propaganda'})],
+recruit:['Recruitment film','A minute or so. The full propaganda treatment',()=>base('A Jim will rescue you',[
+ sc('Opening',4,{type:'stars'},[el('logo',.5,.37,290,{kind:'emblem',col:'bone'}),tx('Public Information Film',.5,.68,92,{v:{y:.55},at:1}),tx('Approved by the Department of Propaganda',.5,.77,40,{v:{y:.605},font:'body',col:'ash',at:1.4}),el('bars',.5,.84,700,{at:1.8,v:{y:.65}})]),
+ sc('Systems',3,pic('fleet'),[tx('Stanton. Pyro. Nyx.',.05,.86,130,{v:{y:.7},align:'left',anim:'type',at:.1})],{voice:'a1',voiceAt:.1}),
+ sc('Fuel',3,pic('laser',{y:.4}),[tx('Run out of',.055,.7,76,{v:{y:.665},align:'left',col:'ash',weight:500,at:.8}),tx('Fuel',.05,.81,180,{v:{y:.735},align:'left',at:.9})],{trans:'flash',voice:'a2',voiceAt:.1}),
+ sc('Luck',1.5,pic('surrender',{y:.25}),[tx('Run out of',.055,.7,76,{v:{y:.665},align:'left',col:'ash',weight:500}),tx('Luck',.05,.81,180,{v:{y:.735},align:'left',at:.1})],{trans:'flash',voice:'a3',voiceAt:.2}),
+ sc('Trousers',2.5,pic('penguins',{zoom:1.3,x:.3,y:.85}),[tx('Run out of',.055,.7,76,{v:{y:.665},align:'left',col:'ash',weight:500,at:.2}),tx('Trousers',.05,.81,180,{v:{y:.735},align:'left',at:.3})],{trans:'flash',voice:'a4',voiceAt:.1}),
+ sc('Not alone',2,pic('command'),[tx('You are not alone',.05,.82,130,{v:{y:.7},align:'left',at:.2})],{voice:'b1',voiceAt:.2}),
+ sc('A Jim will rescue you',4,pic('lux-doc',{y:.4}),[tx('A Jim',.5,.7,150,{v:{x:.46,y:.66}}),tx('will rescue you',.5,.845,190,{v:{x:.46,y:.735},at:.45})],{trans:'flash',voice:'b2',voiceAt:.05}),
+ S.corps('medical','will revive you','medic','c1',2),S.corps('security','will protect you','mando','c2',2),S.corps('transport','will carry you','polaris','c3',2),S.corps('engineering','will fix what\nyou broke','wreck','c4',3),S.corps('command','will say this\nwas the plan','club','c5',3),
+ (i=>{const a=i.els[0];a.out=3.4;i.els.push({...a,id:nid(),p:{...a.p},text:'Please stop asking',at:3.5,out:0,v:{...a.v,s:100},q:{...a.q,s:90}});return{...i,voice2:'d2',voice2At:3.5}})(S.invoice()),
+ sc('Join',4,pic('crew',{y:.3}),[tx('Join',.055,.7,76,{v:{y:.665},align:'left',col:'ash',weight:500,out:1.35}),tx('Jims today',.05,.81,180,{v:{y:.735},align:'left',at:.1,out:1.4}),tx('Do your share of',.055,.7,76,{v:{y:.665},align:'left',col:'ash',weight:500,at:1.4}),tx('The mowing',.05,.81,180,{v:{y:.735},align:'left',at:1.5})],{trans:'stripes',voice:'e1',voiceAt:.3}),
+ S.know(),{...S.intro(),dur:6,trans:'flash',voiceAt:.9,name:'Ending'}],{music:'score',mvol:.85,finish:false,bar:true,left:'Public Information Film 001',right:'Department of Propaganda'})],
+name:['Name bar','Goes over your footage, with nothing behind it',()=>base('Jims name bar',[S.name()],{...OVER})],
+subscribe:['Subscribe prompt','Slides in, gets clicked, leaves',()=>base('Jims subscribe',[S.subscribe()],{...OVER,sfx:true})],
+thumb:['Video thumbnail','A picture, a big line and your logo',()=>base('Jims thumbnail',[sc('Thumbnail',3,pic('lux-doc',{shade:'left',move:false,zoom:1.35,x:0,y:.55}),[tx('He said\nlazy hour',.05,.66,190,{align:'left',anim:'none',maxw:.62}),tx('Rescue, with a smile',.053,.9,64,{align:'left',anim:'none',col:'ash',weight:500}),el('logo',.16,.12,120,{kind:'full',col:'bone',anim:'none',v:{x:.3},q:{x:.28}})])],{...STILL})],
+banner:['Channel banner','For the top of your YouTube channel. Guides show the part phones see',()=>base('Jims channel banner',[sc('Banner',3,pic('fleet',{shade:'even',move:false}),[el('logo',.5,.47,190,{kind:'full',col:'bone',anim:'none'}),tx('We still show up',.5,.59,60,{anim:'none',col:'ash',weight:500})])],{...STILL,format:'banner',guides:true})],
+profile:['Profile picture','Fits the circle YouTube and Discord cut',()=>base('Jims profile picture',[sc('Profile',3,{type:'stars'},[el('logo',.5,.5,620,{kind:'emblem',col:'bone',anim:'none'})],{corps:'command'})],{...STILL,format:'1:1',guides:true})],
+mark:['Video watermark','The little logo in the corner of every video',()=>base('Jims watermark',[sc('Watermark',3,{type:'none'},[el('logo',.5,.5,900,{kind:'emblem',col:'bone',anim:'none'})])],{...STILL,format:'1:1'})]};
+const T_GROUPS={'Videos':['intro','outro','know','title','corps','news','recruit'],'To lay over your footage':['name','subscribe'],'Pictures':['thumb','banner','profile','mark']};
