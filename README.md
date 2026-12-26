@@ -2,7 +2,7 @@
 
 Makes intros, outros, title cards, news bulletins, name bars and thumbnails in the browser, and exports MP4s and pictures. Clips you add stay on your computer.
 
-Live at https://jims-space.github.io/video-maker/. Use Chrome or Edge on a computer.
+Live at https://jims.space/video-maker/. Use Chrome or Edge on a computer.
 
 ## Changing it
 
